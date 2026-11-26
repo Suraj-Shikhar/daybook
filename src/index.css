@@ -27,8 +27,26 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Theme: html[data-theme] is set from Settings → Appearance; without it, follow the device. */
+:root[data-theme='light'] { color-scheme: light; }
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f0f10;
+  --surface: #18181b;
+  --surface-2: #222226;
+  --text: #ececee;
+  --muted: #9a9aa3;
+  --faint: #62626a;
+  --border: #27272b;
+  --border-strong: #3a3a40;
+  --accent: #6c95ff;
+  --danger: #f0625b;
+  --shadow: none;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: #0f0f10;
     --surface: #18181b;
     --surface-2: #222226;
@@ -374,4 +392,70 @@ div.item-main { cursor: default; }
   height: 1px;
   opacity: 0;
   pointer-events: none;
+}
+
+/* ---------- Settings ---------- */
+.center { text-align: center; }
+.mono { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 0.85rem; }
+.toggle-row { gap: 0.75rem; align-items: center; cursor: pointer; }
+.note-box {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 0.85rem;
+}
+.status { font-size: 0.85rem; color: var(--muted); }
+.status.on { color: var(--ok); }
+.steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem; }
+.steps li { padding-left: 0.25rem; }
+
+.switch {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  margin: 0;
+  position: relative;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform 0.2s;
+}
+.switch:checked { background: var(--accent); }
+.switch:checked::before { transform: translateX(18px); }
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.segmented button {
+  flex: 1;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented button.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }

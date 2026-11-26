@@ -8,8 +8,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Let static pages like /privacy.html load as themselves instead of the app shell.
-      workbox: { navigateFallbackDenylist: [/^\/privacy/] },
+      // Custom service worker (src/sw/sw.ts) so it can show push reminders.
+      strategies: 'injectManifest',
+      srcDir: 'src/sw',
+      filename: 'sw.ts',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
         name: 'Daybook',

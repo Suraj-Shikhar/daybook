@@ -7,9 +7,9 @@ import { Ideas } from './components/Ideas'
 import { Reels } from './components/Reels'
 import { extractUrl } from './lib/links'
 import { Skills } from './components/Skills'
+import { Settings } from './components/Settings'
 import { Icon, type IconName } from './components/Icon'
 import { friendlyError } from './lib/errors'
-import { exportData } from './lib/export'
 import { useFeedback } from './lib/feedback'
 
 const TABS = [
@@ -17,6 +17,7 @@ const TABS = [
   { id: 'ideas', label: 'Ideas', icon: 'idea' },
   { id: 'reels', label: 'Reels', icon: 'reel' },
   { id: 'skills', label: 'Learning', icon: 'target' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
 ] as const satisfies readonly { id: string; label: string; icon: IconName }[]
 type Tab = (typeof TABS)[number]['id']
 
@@ -65,22 +66,7 @@ export default function App() {
         {tab === 'ideas' && <Ideas />}
         {tab === 'reels' && <Reels />}
         {tab === 'skills' && <Skills />}
-        <footer className="footer">
-          <button
-            className="btn ghost sm"
-            onClick={() =>
-              exportData().then(
-                () => toast('Export downloaded ✓'),
-                (error) => toast(friendlyError(error, 'export')),
-              )
-            }
-          >
-            <Icon name="download" size={16} /> Export my data
-          </button>
-          <button className="btn ghost sm" onClick={() => supabase.auth.signOut()}>
-            <Icon name="logout" size={16} /> Sign out · {session.user.email}
-          </button>
-        </footer>
+        {tab === 'settings' && <Settings email={session.user.email ?? ''} />}
       </main>
       <nav className="tabs">
         <div className="tabs-inner">
