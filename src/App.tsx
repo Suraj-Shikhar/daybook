@@ -8,6 +8,7 @@ import { Reels } from './components/Reels'
 import { extractUrl } from './lib/links'
 import { Skills } from './components/Skills'
 import { Settings } from './components/Settings'
+import { Welcome } from './components/Welcome'
 import { Icon, type IconName } from './components/Icon'
 import { friendlyError } from './lib/errors'
 import { useFeedback } from './lib/feedback'
@@ -78,6 +79,7 @@ export default function App() {
           ))}
         </div>
       </nav>
+      <Welcome user={session.user} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { friendlyError } from '../lib/errors'
 import { exportData } from '../lib/export'
 import { useFeedback } from '../lib/feedback'
@@ -12,7 +12,7 @@ import {
   sendTestReminder,
 } from '../lib/push'
 import { supabase } from '../lib/supabase'
-import { getTheme, setTheme, type Theme } from '../lib/theme'
+import { ACCENTS, getAccent, getTheme, setAccent, setTheme, type Accent, type Theme } from '../lib/theme'
 import { Icon } from './Icon'
 import { IconButton, PageHeader, Section } from './ui'
 
@@ -75,6 +75,7 @@ const THEMES: { id: Theme; label: string }[] = [
 
 function Appearance() {
   const [theme, setThemeState] = useState<Theme>(getTheme)
+  const [accent, setAccentState] = useState<Accent>(getAccent)
 
   return (
     <Section label="Appearance">
@@ -93,6 +94,23 @@ function Appearance() {
             >
               {t.label}
             </button>
+          ))}
+        </div>
+        <div className="swatches" role="radiogroup" aria-label="Accent colour">
+          {(Object.keys(ACCENTS) as Accent[]).map((a) => (
+            <button
+              key={a}
+              role="radio"
+              aria-checked={accent === a}
+              aria-label={a}
+              title={a[0].toUpperCase() + a.slice(1)}
+              className="swatch"
+              style={{ '--swatch': ACCENTS[a] } as CSSProperties}
+              onClick={() => {
+                setAccent(a)
+                setAccentState(a)
+              }}
+            />
           ))}
         </div>
         <p className="muted small">System follows your device’s light or dark setting. Saved on this device.</p>

@@ -18,3 +18,23 @@ export function setTheme(theme: Theme): void {
     root.dataset.theme = theme
   }
 }
+
+export const ACCENTS = {
+  orange: '#e8590c',
+  blue: '#2f6bff',
+  green: '#1f9d55',
+  purple: '#7c3aed',
+  pink: '#db2777',
+  teal: '#0d9488',
+} as const
+export type Accent = keyof typeof ACCENTS
+
+export function getAccent(): Accent {
+  const saved = localStorage.getItem('accent')
+  return saved && saved in ACCENTS ? (saved as Accent) : 'orange'
+}
+
+export function setAccent(accent: Accent): void {
+  localStorage.setItem('accent', accent)
+  document.documentElement.dataset.accent = accent
+}

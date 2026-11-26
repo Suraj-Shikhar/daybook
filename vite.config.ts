@@ -17,7 +17,7 @@ export default defineConfig({
         name: 'Daybook',
         short_name: 'Daybook',
         description: 'Tasks, ideas, saved reels and learning goals — synced across devices.',
-        theme_color: '#2f6bff',
+        theme_color: '#e8590c',
         background_color: '#fafafa',
         display: 'standalone',
         start_url: '/',
