@@ -27,7 +27,9 @@ npm run dev
 
 ## 3. Deploy (free) so every device can use it
 
-**Vercel**: push this folder to a GitHub repo → <https://vercel.com/new> → import it → add the two `VITE_SUPABASE_*` environment variables → Deploy.
+**Live:** <https://daybook-sage-tau.vercel.app> — every push to `main` on GitHub redeploys automatically.
+
+The public Supabase URL and publishable key for production live in `.env.production` (safe to commit: data is protected by row-level security). To deploy elsewhere: push to GitHub → <https://vercel.com/new> → import → Deploy.
 (Cloudflare Pages works the same way: build command `npm run build`, output `dist`.)
 
 ## 4. Install on each device
