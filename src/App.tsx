@@ -26,6 +26,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [tab, setTab] = useState<Tab>(initialTab)
+  const [sharedReel, setSharedReel] = useState<string>()
   const { toast } = useFeedback()
 
   useEffect(() => {
@@ -50,8 +51,12 @@ export default function App() {
     supabase
       .from('reels')
       .insert({ url: shared, note })
-      .then(({ error }) => {
+      .select('id')
+      .single()
+      .then(({ data, error }) => {
         setTab('reels')
+        // No note came with the share, so open the editor to jot down the idea.
+        if (!note) setSharedReel(data?.id)
         toast(error ? friendlyError(error, 'save link') : 'Saved to Reels ✓')
       })
   }, [session, toast])
@@ -65,7 +70,7 @@ export default function App() {
       <main>
         {tab === 'tasks' && <Tasks />}
         {tab === 'ideas' && <Ideas />}
-        {tab === 'reels' && <Reels />}
+        {tab === 'reels' && <Reels key={sharedReel} editId={sharedReel} />}
         {tab === 'skills' && <Skills />}
         {tab === 'settings' && <Settings email={session.user.email ?? ''} />}
       </main>
