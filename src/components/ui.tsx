@@ -40,11 +40,12 @@ export function IconButton({
   )
 }
 
-export function Empty({ icon, children }: { icon: IconName; children: ReactNode }) {
+export function Empty({ icon, children, action }: { icon: IconName; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="card empty">
       <Icon name={icon} size={22} />
       <p>{children}</p>
+      {action}
     </div>
   )
 }

@@ -36,5 +36,11 @@ export function getAccent(): Accent {
 
 export function setAccent(accent: Accent): void {
   localStorage.setItem('accent', accent)
+  applyAccent(accent)
+}
+
+// Colours the root and the phone's status bar; index.html sets the attribute pre-paint, main.tsx calls this for the bar.
+export function applyAccent(accent: Accent): void {
   document.documentElement.dataset.accent = accent
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ACCENTS[accent])
 }

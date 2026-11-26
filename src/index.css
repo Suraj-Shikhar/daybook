@@ -153,6 +153,7 @@ a { color: inherit; }
   text-align: center;
 }
 .empty p { color: var(--muted); font-size: 0.9rem; }
+.btn.lg { height: 52px; padding: 0 1.75rem; font-size: 1rem; font-weight: 600; margin-top: 0.5rem; }
 
 /* ---------- Controls ---------- */
 .field {
@@ -197,6 +198,8 @@ input[type='number'].field { width: 5.5rem; }
 .btn.block { width: 100%; }
 .btn.icon-only { width: var(--control); padding: 0; flex: none; }
 .btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+/* Disabled primary: a soft accent tint instead of a muddy faded fill. */
+.btn.primary:disabled { opacity: 1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }
 
 .icon-btn {
   width: 32px;

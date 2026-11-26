@@ -25,7 +25,8 @@ export function Skills() {
         title="Learning"
         subtitle={skills.loading ? '' : `${fmt(weekHours)} h logged this week`}
         action={
-          !adding && (
+          !adding &&
+          skills.rows.length > 0 && (
             <button className="btn sm" onClick={() => setAdding(true)}>
               <Icon name="plus" size={16} /> New skill
             </button>
@@ -55,7 +56,16 @@ export function Skills() {
         />
       ))}
       {!skills.loading && skills.rows.length === 0 && !adding && (
-        <Empty icon="target">Add a skill with a weekly or monthly hours target.</Empty>
+        <Empty
+          icon="target"
+          action={
+            <button className="btn primary lg" onClick={() => setAdding(true)}>
+              <Icon name="plus" size={20} /> Add your first skill
+            </button>
+          }
+        >
+          Add a skill with a weekly or monthly hours target.
+        </Empty>
       )}
     </section>
   )
