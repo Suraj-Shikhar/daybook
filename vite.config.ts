@@ -36,7 +36,7 @@ export default defineConfig({
         // Long-press the app icon for these.
         shortcuts: [
           { name: 'Tasks', url: '/?tab=tasks' },
-          { name: 'New idea', url: '/?tab=ideas' },
+          { name: 'New idea', url: '/?tab=ideas&new' },
           { name: 'Saved reels', url: '/?tab=reels' },
         ],
       },

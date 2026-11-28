@@ -1,18 +1,27 @@
-import { useState, type FormEvent } from 'react'
-import { supabase } from '../lib/supabase'
-import { formatTimestamp, today } from '../lib/dates'
-import { friendlyError } from '../lib/errors'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { formatTimestamp } from '../lib/dates'
 import { useFeedback } from '../lib/feedback'
 import type { Idea } from '../lib/types'
 import { useRows } from '../lib/useRows'
 import { Icon } from './Icon'
-import { Empty, IconButton, PageHeader } from './ui'
+import { AddToTasks, Empty, IconButton, PageHeader } from './ui'
+import { useAddTask } from '../lib/useAddTask'
 
 export function Ideas() {
   const { rows, loading, insert, update, remove } = useRows<Idea>('ideas')
-  const { toast, confirm } = useFeedback()
+  const { confirm } = useFeedback()
+  const addTask = useAddTask()
   const [text, setText] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
+  const composer = useRef<HTMLTextAreaElement>(null)
+
+  // The "New idea" home-screen shortcut opens /?tab=ideas&new — go straight to typing.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    if (!params.has('new')) return
+    history.replaceState(null, '', '/')
+    composer.current?.focus()
+  }, [])
 
   async function add(e: Pick<FormEvent, 'preventDefault'>) {
     e.preventDefault()
@@ -20,13 +29,6 @@ export function Ideas() {
     if (!value) return
     setText('')
     await insert({ text: value })
-  }
-
-  async function toTask(idea: Idea) {
-    const title = idea.text.split('\n')[0].trim()
-    const { error } = await supabase.from('tasks').insert({ title, due_date: today() })
-    if (error) return toast(friendlyError(error))
-    toast('Added to Today ✓')
   }
 
   async function del(idea: Idea) {
@@ -41,6 +43,7 @@ export function Ideas() {
 
       <form className="card composer" onSubmit={add}>
         <textarea
+          ref={composer}
           className="field"
           placeholder="Capture an idea…"
           rows={2}
@@ -67,7 +70,6 @@ export function Ideas() {
                     update(idea.id, { text: value })
                     setOpenId(null)
                   }}
-                  onToTask={() => toTask(idea)}
                   onDelete={() => del(idea)}
                   onClose={() => setOpenId(null)}
                 />
@@ -83,6 +85,7 @@ export function Ideas() {
                     </span>
                   </button>
                   <div className="item-actions">
+                    <IconButton icon="tasks" label="Add to Today" onClick={() => addTask(idea.text)} />
                     <IconButton icon="edit" label="Open idea" onClick={() => setOpenId(idea.id)} />
                   </div>
                 </li>
@@ -99,13 +102,11 @@ export function Ideas() {
 function IdeaEditor({
   idea,
   onSave,
-  onToTask,
   onDelete,
   onClose,
 }: {
   idea: Idea
   onSave: (text: string) => void
-  onToTask: () => void
   onDelete: () => void
   onClose: () => void
 }) {
@@ -125,9 +126,7 @@ function IdeaEditor({
         <button className="btn primary sm" disabled={!trimmed} onClick={() => (trimmed === idea.text ? onClose() : onSave(trimmed))}>
           Save
         </button>
-        <button className="btn sm" onClick={onToTask}>
-          <Icon name="calendar" size={16} /> Add to Today
-        </button>
+        <AddToTasks title={trimmed} />
         <span className="spacer" />
         <IconButton icon="trash" label="Delete idea" tone="danger" onClick={onDelete} />
         <button className="btn ghost sm" onClick={onClose}>

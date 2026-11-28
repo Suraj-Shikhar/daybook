@@ -24,6 +24,9 @@ export type Skill = {
   name: string
   target_hours: number
   period: 'week' | 'month'
+  /** HH:MM to nudge if no session was logged that day, or null for no reminder. */
+  remind_at: string | null
+  timezone: string
   created_at: string
 }
 

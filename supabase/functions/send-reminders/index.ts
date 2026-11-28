@@ -1,4 +1,5 @@
-// Sends "N tasks left today" push notifications at each user's chosen times.
+// Sends "N tasks left today" push notifications at each user's chosen times,
+// plus a nudge for each skill with a reminder time that has no session logged that day.
 // Called every 15 minutes by pg_cron. Safe to call by anyone: each slot is sent at most once per day.
 // With {"test": true} and a signed-in user's token, sends a test notification to that user only.
 import webpush from 'npm:web-push@3.6.7'
@@ -13,7 +14,7 @@ webpush.setVapidDetails(
 // A slot fires on the first run within this many minutes after its time.
 const WINDOW_MINUTES = 30
 
-type Payload = { title: string; body: string; url: string; count: number }
+type Payload = { title: string; body: string; url: string; count?: number }
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -45,6 +46,22 @@ async function sendDue(): Promise<{ sent: number }> {
       const left = await remainingTasks(settings.user_id, now.date)
       if (left > 0) sent += await push(settings.user_id, message(left))
     }
+  }
+
+  const { data: skills } = await admin.from('skills').select('id, user_id, name, remind_at, timezone').not('remind_at', 'is', null)
+  for (const skill of skills ?? []) {
+    const now = localNow(skill.timezone)
+    const late = now.minutes - toMinutes(skill.remind_at)
+    if (late < 0 || late >= WINDOW_MINUTES) continue
+    const { error } = await admin.from('reminder_sends').insert({ user_id: skill.user_id, sent_on: now.date, slot: `skill:${skill.id}` })
+    if (error) continue
+    const { count } = await admin
+      .from('skill_logs')
+      .select('id', { count: 'exact', head: true })
+      .eq('skill_id', skill.id)
+      .eq('logged_on', now.date)
+    if (!count)
+      sent += await push(skill.user_id, { title: 'Daybook', body: `No ${skill.name} session logged today`, url: '/?tab=skills' })
   }
   return { sent }
 }

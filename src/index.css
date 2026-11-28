@@ -71,7 +71,7 @@
 :root[data-accent='teal'] { --accent-light: #0d9488; --accent-dark: #2dd4bf; }
 
 * { box-sizing: border-box; }
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; touch-action: manipulation; }
 
 body {
   margin: 0;
@@ -197,6 +197,7 @@ input[type='number'].field { width: 5.5rem; }
 .btn.sm { height: 32px; padding: 0 0.75rem; font-size: 0.85rem; }
 .btn.block { width: 100%; }
 .btn.icon-only { width: var(--control); padding: 0; flex: none; }
+.btn.sm.icon-only { width: 32px; }
 .btn:disabled { opacity: 0.45; cursor: default; filter: none; }
 /* Disabled primary: a soft accent tint instead of a muddy faded fill. */
 .btn.primary:disabled { opacity: 1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--accent); }

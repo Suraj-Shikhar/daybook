@@ -37,6 +37,11 @@ export function formatTimestamp(ts: string): string {
   return new Date(ts).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 }
 
+/** e.g. "3:45 PM" in the user's locale. */
+export function formatTime(ts: string): string {
+  return new Date(ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+}
+
 /** e.g. "Thursday, 26 November" */
 export function longToday(): string {
   return new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })

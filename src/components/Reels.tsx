@@ -5,13 +5,15 @@ import { extractUrl } from '../lib/links'
 import type { Reel } from '../lib/types'
 import { useRows } from '../lib/useRows'
 import { Icon } from './Icon'
-import { Empty, IconButton, PageHeader } from './ui'
+import { AddToTasks, Empty, IconButton, PageHeader } from './ui'
+import { useAddTask } from '../lib/useAddTask'
 
 // editId opens that reel's note editor straight away (used right after sharing a link in).
 export function Reels({ editId }: { editId?: string }) {
   const { rows, loading, insert, update, remove } = useRows<Reel>('reels')
   const [openId, setOpenId] = useState(editId ?? null)
   const { toast, confirm } = useFeedback()
+  const addTask = useAddTask()
   const [url, setUrl] = useState('')
   const [note, setNote] = useState('')
 
@@ -86,6 +88,7 @@ export function Reels({ editId }: { editId?: string }) {
                     <a className="icon-btn" href={reel.url} target="_blank" rel="noreferrer" aria-label="Open" title="Open">
                       <Icon name="external" />
                     </a>
+                    <IconButton icon="tasks" label="Add to Today" onClick={() => addTask(reelTask(reel.note, reel.url))} />
                     <IconButton icon="edit" label={reel.note ? 'Edit idea' : 'Add idea'} onClick={() => setOpenId(reel.id)} />
                     <IconButton icon="trash" label="Delete reel" tone="danger" onClick={() => del(reel)} />
                   </div>
@@ -114,7 +117,9 @@ function NoteEditor({ reel, onSave, onClose }: { reel: Reel; onSave: (note: stri
         rows={Math.max(2, value.split('\n').length + 1)}
         autoFocus
       />
-      <div className="row end">
+      <div className="row wrap">
+        <AddToTasks title={reelTask(value.trim(), reel.url)} />
+        <span className="spacer" />
         <button className="btn ghost sm" onClick={onClose}>
           Cancel
         </button>
@@ -125,6 +130,9 @@ function NoteEditor({ reel, onSave, onClose }: { reel: Reel; onSave: (note: stri
     </li>
   )
 }
+
+// The idea is the task; the link goes on the details line so it stays one tap away.
+const reelTask = (note: string, url: string) => (note ? `${note}\n${url}` : url)
 
 function sourceName(url: string): string {
   try {

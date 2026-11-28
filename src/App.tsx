@@ -44,9 +44,21 @@ export default function App() {
   useEffect(() => {
     if (!session) return
     const params = new URLSearchParams(location.search)
-    const shared = extractUrl([params.get('url'), params.get('text'), params.get('title')].join(' '))
-    if (!shared) return
+    const sharedText = [params.get('title'), params.get('text')].filter(Boolean).join('\n').trim()
+    const shared = extractUrl([params.get('url'), sharedText].join(' '))
+    if (!shared && !sharedText) return
     history.replaceState(null, '', '/')
+    // Plain text with no link becomes an idea.
+    if (!shared) {
+      supabase
+        .from('ideas')
+        .insert({ text: sharedText })
+        .then(({ error }) => {
+          setTab('ideas')
+          toast(error ? friendlyError(error, 'save idea') : 'Saved to Ideas ✓')
+        })
+      return
+    }
     const note = params.get('note') ?? ''
     supabase
       .from('reels')

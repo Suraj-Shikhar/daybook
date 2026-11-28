@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { formatDay, periodStart, today } from '../lib/dates'
+import { formatDay, formatTime, periodStart, today } from '../lib/dates'
 import { useFeedback } from '../lib/feedback'
+import { enablePushOnThisDevice, isPushEnabledOnThisDevice, pushSupported } from '../lib/push'
 import { extractUrl } from '../lib/links'
 import type { Skill, SkillItem, SkillLog } from '../lib/types'
 import { useRows } from '../lib/useRows'
@@ -82,14 +83,26 @@ function SkillForm({
   onSubmit: (s: Partial<Skill>) => void
   onCancel: () => void
 }) {
+  const { toast } = useFeedback()
   const [name, setName] = useState(initial?.name ?? '')
   const [hours, setHours] = useState(String(initial?.target_hours ?? 5))
   const [period, setPeriod] = useState<Skill['period']>(initial?.period ?? 'week')
+  const [remindAt, setRemindAt] = useState(initial?.remind_at ?? '')
   const valid = name.trim() && Number(hours) > 0
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault()
-    if (valid) onSubmit({ name: name.trim(), target_hours: Number(hours), period })
+    if (!valid) return
+    onSubmit({
+      name: name.trim(),
+      target_hours: Number(hours),
+      period,
+      remind_at: remindAt || null,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    })
+    // A reminder needs notifications on somewhere; ask on this device if it has none.
+    if (remindAt && pushSupported() && !(await isPushEnabledOnThisDevice()))
+      await enablePushOnThisDevice().catch((error: Error) => toast(error.message))
   }
 
   return (
@@ -103,6 +116,17 @@ function SkillForm({
           <option value="week">week</option>
           <option value="month">month</option>
         </select>
+      </div>
+      <div className="row wrap">
+        <span className="muted">Remind me at</span>
+        <input className="field" type="time" value={remindAt} onChange={(e) => setRemindAt(e.target.value)} aria-label="Reminder time" />
+        {remindAt ? (
+          <button type="button" className="btn ghost sm" onClick={() => setRemindAt('')}>
+            No reminder
+          </button>
+        ) : (
+          <span className="muted small">optional · only if no session that day</span>
+        )}
       </div>
       <div className="row end">
         <button type="button" className="btn ghost" onClick={onCancel}>
@@ -182,6 +206,7 @@ function SkillCard({
           <span className="item-title strong">{skill.name}</span>
           <span className="item-sub">
             {fmt(done)} / {fmt(target)} h this {skill.period} · {Math.round(pct)}%
+            {skill.remind_at && ` · 🔔 ${skill.remind_at}`}
           </span>
         </span>
         <div className="item-actions">
@@ -257,7 +282,7 @@ function SkillCard({
                     </span>
                     <span className="item-body">
                       <span className="item-title">
-                        {formatDay(l.logged_on)} · {fmt(Number(l.hours))} h
+                        {formatDay(l.logged_on)} · {formatTime(l.created_at)} · {fmt(Number(l.hours))} h
                       </span>
                       {l.note && <span className="item-sub">{l.note}</span>}
                     </span>
