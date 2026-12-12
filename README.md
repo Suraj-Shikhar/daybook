@@ -1,6 +1,6 @@
 # Daybook
 
-**Live:** [statsip.com](https://www.statsip.com) · [Vercel mirror](https://daybook-sage-tau.vercel.app) · ▶ [Watch the 1-minute demo reel](https://www.instagram.com/reels/DgOoQKqS_c6/)
+**Live:** [statsip.com](https://www.statsip.com) · [Vercel mirror](https://daybook-sage-tau.vercel.app) · ▶ [Watch the demo reel](https://www.instagram.com/reels/DgOoQKqS_c6/)
 
 A minimal, installable web app (PWA) for tasks, ideas, saved reels, and learning goals with hours tracking, synced live across Windows, Mac, iPhone, iPad, and Android. Runs entirely on free tiers (Supabase + Vercel/Cloudflare Pages).
 
